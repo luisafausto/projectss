@@ -15,11 +15,10 @@
    detail:    unit cost and suggested retail (optional)
    perPallet: cases per pallet from Famous (used on the tally page)
    ============================================================ */
-const WEEK = "Week of Nov 23";
+const WEEK = "Week of Nov 30";
 const SPECIALS = [
-  { name: "Black Grapes", pack: "18 lb (6 x 3 lb)", price: 14.50, detail: "81¢ per lb. Suggested retail 99¢ per lb.", perPallet: 80 },
-  { name: "Pineapples",   pack: "7ct",              price: 11.50, detail: "$1.64 each. Suggested retail $1.99 each.", perPallet: 80 },
-  { name: "Pomegranates", pack: "30ct",             price: 23.95, detail: "80¢ each. Suggested retail 99¢ each.",     perPallet: 80 }
+  { name: "Avocados",   pack: "48ct", price: 44.95, detail: "94¢ each.",  perPallet: 80 },
+  { name: "Pineapples", pack: "5ct",  price: 9.95,  detail: "$1.99 each.", perPallet: 80 }
 ];
 /* Stores by DM. Change only if store assignments change. */
 const DMS = {
@@ -210,10 +209,14 @@ $("editBtn").onclick = () => { $("done").hidden = true; };
 function orderText(){
   const lines = ["AF WEEKEND SPECIALS ORDER", "DM: " + dm];
   SPECIALS.forEach((s, i) => {
-    const parts = DMS[dm].filter(st => (qty[i]||{})[st] > 0).map(st => st + " " + qty[i][st]);
-    lines.push(s.name + ": " + (parts.length ? parts.join(", ") : "none"));
+    const stores = DMS[dm].filter(st => (qty[i]||{})[st] > 0);
+    const sub = stores.reduce((a, st) => a + qty[i][st], 0);
+    lines.push("");
+    if (!stores.length){ lines.push(s.name + ": none"); return; }
+    lines.push(s.name + " (" + sub + ")");
+    stores.forEach(st => lines.push(st + ": " + qty[i][st]));
   });
-  lines.push("Total: " + total() + " cases");
+  lines.push("", "Total: " + total() + " cases");
   const n = $("notes").value.trim().replace(/\s*\n\s*/g, " ");
   if (n) lines.push("Notes: " + n);
   return lines.join("\n");
@@ -250,22 +253,28 @@ $("copyBtn").onclick = async () => {
 
 /* ---------- AF tally ---------- */
 function parseOrders(text){
-  const byDm = {}; let cur = null;
+  const byDm = {}; let cur = null, item = -1;
   text.split(/\r?\n/).forEach(raw => {
     const line = raw.trim(); let m;
+    if (!line) return;
     if ((m = line.match(/^DM:\s*(.+)$/i))){
       const name = Object.keys(DMS).find(d => d.toLowerCase() === m[1].trim().toLowerCase());
-      cur = name ? (byDm[name] = {}) : null; return;
+      cur = name ? (byDm[name] = {}) : null; item = -1; return;
     }
     if (!cur) return;
-    const idx = line.indexOf(":"); if (idx < 0) return;
-    const i = SPECIALS.findIndex(s => s.name.toLowerCase() === line.slice(0, idx).trim().toLowerCase());
-    if (i < 0) return;
-    cur[i] = {};
-    line.slice(idx + 1).split(",").forEach(p => {
-      const mm = p.trim().match(/^(.*\S)\s+(\d+)$/);
-      if (mm) cur[i][mm[1]] = parseInt(mm[2], 10);
-    });
+    const low = line.toLowerCase();
+    const i = SPECIALS.findIndex(s => low === s.name.toLowerCase() || low.startsWith(s.name.toLowerCase() + ":") || low.startsWith(s.name.toLowerCase() + " ("));
+    if (i >= 0){
+      item = i; cur[i] = cur[i] || {};
+      const rest = line.slice(SPECIALS[i].name.length);
+      if (rest.startsWith(":")) rest.slice(1).split(",").forEach(p => {   // older one-line format
+        const mm = p.trim().match(/^(.*\S)\s+(\d+)$/);
+        if (mm) cur[i][mm[1]] = parseInt(mm[2], 10);
+      });
+      return;
+    }
+    if (/^(total|notes)\s*:/i.test(line)){ item = -1; return; }
+    if (item >= 0 && (m = line.match(/^(.*\S)\s*:\s*(\d+)$/))) cur[item][m[1]] = parseInt(m[2], 10);
   });
   return byDm;
 }
