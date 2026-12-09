@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AF Produce Holiday Prebook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<script>
+/* ============================================================
+   EDIT THIS BLOCK
+   TITLE:   label shown under the heading
+   WEEKS:   the three delivery weeks (label = week of, note = what week it is)
+   ITEMS:   name, pack, optional price line, perPallet (for the tally page),
+            last = cases each store ordered LAST YEAR for the same three weeks
+   ============================================================ */
+const TITLE = "Banana leaf and guava";
+const DUE = "Please send by end of day Thursday.";
+const WEEKS = [
+  { label: "Dec 14", note: "Before Xmas" },
+  { label: "Dec 21", note: "Xmas week" },
+  { label: "Dec 28", note: "New Year" }
+];
+const ITEMS = [
+  { name: "Banana leaf", pack: "24 lb case", price: "", perPallet: 56, last: {
+      "74th":[20,70,0], "84th":[1,3,0], "104th":[12,8,0], "Commerce":[0,0,0], "Greeley":[7,25,2], "Longmont":[50,30,30], "Montbello":[64,15,10],
+      "Marlee":[21,10,6], "Pueblo":[0,0,1], "Springs":[24,15,12], "6th":[112,25,24], "Pecos":[2,5,0], "Leetsdale":[110,20,17], "Federal":[56,20,0],
+      "Ahorra Mucho La Plaza":[25,10,8], "El Mercado (CRM)":[66,15,36] } },
+  { name: "Guava", pack: "Calvillo 13 lb case", price: "", perPallet: 112, last: {
+      "74th":[40,100,0], "84th":[3,7,2], "104th":[14,15,9], "Commerce":[2,1,1], "Greeley":[4,15,2], "Longmont":[150,30,40], "Montbello":[120,30,0],
+      "Marlee":[11,20,14], "Pueblo":[4,3,4], "Springs":[42,14,20], "6th":[220,0,15], "Pecos":[0,10,0], "Leetsdale":[5,8,7], "Federal":[50,13,28],
+      "Ahorra Mucho La Plaza":[10,20,9], "El Mercado (CRM)":[0,0,15] } }
+];
+/* Stores by DM. Change only if store assignments change. */
+const DMS = {
+  "Christy": ["74th", "84th", "104th", "Commerce", "Greeley", "Longmont", "Montbello"],
+  "Jeff":    ["Marlee", "Pueblo", "Springs", "6th", "Pecos", "Leetsdale", "Federal"],
+  "Jorge":   ["Ahorra Mucho La Plaza"],
+  "Arturo":  ["El Mercado (CRM)"]
+};
+</script>
+<style>
+:root{
+  --green:#1E6B3C; --green-deep:#154D2B; --kraft:#EFE5D3; --ink:#16211C;
+  --bg:#F7F2E8; --card:#FFFFFF; --line:#D9CFBB; --muted:#5C675F; --input:#FFF8E1; --input-line:#C9B46A;
+  --on-green:#FFFFFF; --warn:#9A3B1E; --ok-bg:#DDEFD9; --wait-bg:#F6DCCB;
+}
+@media (prefers-color-scheme: dark){
+  :root{ color-scheme: dark;
+    --bg:#101613; --card:#18211C; --line:#2C3A32; --ink:#ECE7DA; --muted:#A3AEA6; --kraft:#1F2A24;
+    --input:#22301F; --input-line:#5F7A45; --green:#2E8B53; --green-deep:#1E6B3C; --warn:#E59A7C; --ok-bg:#1F3A26; --wait-bg:#40271C;
+  }
+}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Source Sans 3",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:18px;line-height:1.4;-webkit-text-size-adjust:100%}
+h1,h2,.btn,.name-btn{font-family:Archivo,"Arial Narrow",Arial,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 140px}
+header.top{margin-bottom:18px}
+.brand{font-family:Archivo,Arial,sans-serif;font-weight:800;color:var(--green);font-size:15px;letter-spacing:.02em}
+h1{font-size:30px;line-height:1.1;margin:4px 0 6px;font-weight:800}
+.sub{color:var(--muted);margin:0}
+.name-btn{display:block;width:100%;padding:22px 20px;margin:12px 0;border:0;border-radius:14px;background:var(--green);color:var(--on-green);font-size:24px;font-weight:800;text-align:left;cursor:pointer}
+.name-btn small{display:block;font-family:"Source Sans 3",Arial,sans-serif;font-weight:400;font-size:15px;opacity:.9;margin-top:2px}
+.name-btn:active{background:var(--green-deep)}
+.back{background:none;border:0;color:var(--green);font:inherit;font-weight:700;padding:8px 0;cursor:pointer}
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:16px 0;overflow:hidden}
+.item-head{background:var(--kraft);padding:14px 16px;border-bottom:1px solid var(--line)}
+.item-head h2{margin:0;font-size:22px;font-weight:800;line-height:1.15}
+.item-head .price{font-weight:700;margin-top:2px}
+.item-head .detail{color:var(--muted);font-size:15px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row label{font-weight:600;flex:1}
+.row input{width:104px;height:52px;font:700 22px "Source Sans 3",Arial,sans-serif;text-align:center;color:var(--ink);background:var(--input);border:2px solid var(--input-line);border-radius:10px}
+.row input:focus{outline:3px solid var(--green);outline-offset:1px}
+.row .unit{color:var(--muted);font-size:15px;width:44px}
+textarea{width:100%;min-height:72px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:14px;justify-content:center}
+.bar .tot{font-weight:700;min-width:96px}
+.bar .tot span{display:block;font-size:14px;font-weight:400;color:var(--muted)}
+.btn{flex:1;max-width:360px;height:56px;border:0;border-radius:12px;background:var(--green);color:var(--on-green);font-size:20px;font-weight:800;cursor:pointer}
+.btn:active{background:var(--green-deep)}
+.btn.ghost{background:none;color:var(--green);border:2px solid var(--green)}
+.done{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+.done pre{white-space:pre-wrap;font:15px/1.45 ui-monospace,Menlo,Consolas,monospace;background:var(--kraft);border-radius:10px;padding:12px;margin:12px 0}
+.msg{font-weight:700;color:var(--green)}
+.err{color:var(--warn);font-weight:700}
+.stack{display:flex;flex-direction:column;gap:10px}.stack .btn{max-width:none;flex:none;width:100%}
+.foot{margin-top:28px;text-align:center}.foot a{color:var(--muted);font-size:14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px;margin:10px 0 22px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:center}
+th{background:var(--kraft);font-family:Archivo,Arial,sans-serif}
+td:first-child,th:first-child{text-align:left}
+.ok{background:var(--ok-bg)}.wait{background:var(--wait-bg)}
+[hidden]{display:none!important}
+
+.grid-head,.grow{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,68px);gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.grid-head{border-top:0;padding-bottom:4px;font-family:Archivo,Arial,sans-serif;font-weight:800;font-size:14px;text-align:center}
+.grid-head span small{display:block;font-family:"Source Sans 3",Arial,sans-serif;font-weight:400;font-size:11px;color:var(--muted);line-height:1.15}
+.grow label{font-weight:600;overflow-wrap:anywhere;line-height:1.2}
+.grow{row-gap:3px}
+.grow .lyl,.grow .lyv{color:var(--muted);font-size:13px;white-space:nowrap}
+.grow .lyl{text-align:right;padding-right:2px}
+.grow .lyv{text-align:center}
+.cell{text-align:center}
+.cell input{width:68px;height:50px;font:700 21px "Source Sans 3",Arial,sans-serif;text-align:center;color:var(--ink);background:var(--input);border:2px solid var(--input-line);border-radius:10px;padding:0}
+.cell input:focus{outline:3px solid var(--green);outline-offset:1px}
+.cell small{display:block;color:var(--muted);font-size:12px;margin-top:2px;white-space:nowrap}
+.fill{display:block;width:calc(100% - 28px);margin:6px 14px 14px;height:46px;border-radius:10px;background:none;color:var(--green);border:2px solid var(--green);font:800 16px Archivo,Arial,sans-serif;cursor:pointer}
+.fill:active{background:var(--kraft)}
+.acts{display:flex;gap:10px;padding:6px 14px 14px}
+.acts .fill{flex:1;width:auto;margin:0;font-size:15px;line-height:1.15;padding:0 6px}
+.acts .fill.clear{flex:0 0 38%;color:var(--warn);border-color:var(--warn)}
+.acts .fill.clear.armed{background:var(--warn);color:#fff}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 1. Pick your name -->
+  <section id="v-pick">
+    <header class="top">
+      <div class="brand">AF PRODUCE</div>
+      <h1>Holiday prebook</h1>
+      <p class="sub" id="weekLabel"></p>
+    </header>
+    <p><strong>Tap your name to start your prebook.</strong></p>
+    <div id="names"></div>
+    <div class="foot"><a href="#tally">AF tally</a></div>
+  </section>
+
+  <!-- 2. Enter cases -->
+  <section id="v-order" hidden>
+    <button class="back" id="backBtn">&lsaquo; Change name</button>
+    <header class="top">
+      <h1 id="orderTitle"></h1>
+      <p class="sub">Type the cases each store wants for each week. Under each box is the cases (cs) that store ordered last year. Leave a box empty for none.</p>
+    </header>
+    <div id="items"></div>
+    <label for="notes"><strong>Notes</strong> (optional)</label>
+    <textarea id="notes" placeholder="Anything we should know"></textarea>
+    <div class="done" id="done" hidden>
+      <p class="msg" id="doneMsg"></p>
+      <pre id="preview"></pre>
+      <div class="stack">
+        <button class="btn" id="copyBtn">Copy prebook</button>
+        <button class="btn ghost" id="editBtn">Keep editing</button>
+      </div>
+    </div>
+    <div class="bar" id="bar">
+      <div class="tot"><span>Total</span><b id="totCases">0</b> cases</div>
+      <button class="btn" id="sendBtn">Send prebook</button>
+    </div>
+  </section>
+
+  <!-- 3. AF tally -->
+  <section id="v-tally" hidden>
+    <a class="back" href="#">&lsaquo; Prebook page</a>
+    <header class="top">
+      <div class="brand">AF ONLY</div>
+      <h1>Tally</h1>
+      <p class="sub">Paste every prebook text from the group chat into the box, one after another. If a DM sends a corrected one, paste it too and the latest one counts.</p>
+    </header>
+    <textarea id="paste" style="min-height:180px" placeholder="Paste prebook texts here"></textarea>
+    <div id="tallyOut"></div>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const KEY = "afHolidayPrebook:" + WEEKS.map(w => w.label).join("|");
+const NW = WEEKS.length;
+let dm = null, qty = {};            // qty[item index][store] = [w1, w2, w3]
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({dm, qty, notes: $("notes").value})); }catch(e){} }
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {}; }catch(e){ return {}; } }
+function get(i, st, w){ return ((qty[i] || {})[st] || [])[w] || 0; }
+function set(i, st, w, v){ qty[i] = qty[i] || {}; qty[i][st] = qty[i][st] || Array(NW).fill(0); qty[i][st][w] = v; }
+
+function show(view){
+  ["pick","order","tally"].forEach(v => $("v-"+v).hidden = (v !== view));
+  window.scrollTo(0,0);
+}
+
+/* ---------- name picker ---------- */
+$("weekLabel").textContent = TITLE + ". " + DUE;
+Object.keys(DMS).forEach(name => {
+  const b = document.createElement("button");
+  b.className = "name-btn"; b.type = "button";
+  const n = DMS[name].length;
+  b.innerHTML = name + "<small>" + n + (n === 1 ? " store" : " stores") + "</small>";
+  b.onclick = () => startOrder(name);
+  $("names").appendChild(b);
+});
+
+/* ---------- order entry ---------- */
+function startOrder(name){
+  const saved = load();
+  if (saved.dm !== name){ qty = {}; $("notes").value = ""; }
+  else { qty = saved.qty || {}; $("notes").value = saved.notes || ""; }
+  dm = name;
+  $("orderTitle").textContent = name + "\u2019s prebook";
+  const box = $("items"); box.innerHTML = "";
+  ITEMS.forEach((s, i) => {
+    const card = document.createElement("div"); card.className = "item";
+    const head = document.createElement("div"); head.className = "item-head";
+    head.innerHTML = "<h2></h2><div class='price'></div>";
+    head.children[0].textContent = s.name;
+    head.children[1].textContent = s.pack + (s.price ? " \u2022 " + s.price : "") + " \u2022 amounts in cases";
+    card.appendChild(head);
+    const gh = document.createElement("div"); gh.className = "grid-head";
+    gh.appendChild(document.createElement("span"));
+    WEEKS.forEach(w => { const sp = document.createElement("span"); sp.textContent = w.label; const sm = document.createElement("small"); sm.textContent = w.note; sp.appendChild(sm); gh.appendChild(sp); });
+    card.appendChild(gh);
+    DMS[name].forEach((store, j) => {
+      const row = document.createElement("div"); row.className = "grow";
+      const lab = document.createElement("label"); lab.textContent = store; lab.htmlFor = "q-" + i + "-" + j + "-0";
+      row.appendChild(lab);
+      WEEKS.forEach((w, k) => {
+        const cell = document.createElement("div"); cell.className = "cell";
+        const inp = document.createElement("input");
+        inp.id = "q-" + i + "-" + j + "-" + k; inp.type = "text"; inp.inputMode = "numeric"; inp.pattern = "[0-9]*"; inp.autocomplete = "off"; inp.placeholder = "0";
+        inp.setAttribute("aria-label", s.name + ", " + store + ", week of " + w.label + ", cases");
+        const v = get(i, store, k); if (v) inp.value = v;
+        inp.oninput = () => {
+          inp.value = inp.value.replace(/\D/g, "").slice(0, 4);
+          set(i, store, k, parseInt(inp.value, 10) || 0);
+          updateTotal(); save(); $("done").hidden = true;
+        };
+        cell.append(inp); row.appendChild(cell);
+      });
+      const lyl = document.createElement("span"); lyl.className = "lyl"; lyl.textContent = "Last year:";
+      row.appendChild(lyl);
+      WEEKS.forEach((w, k) => {
+        const lyv = document.createElement("span"); lyv.className = "lyv";
+        lyv.textContent = (((s.last || {})[store] || [])[k] || 0) + " cs";
+        row.appendChild(lyv);
+      });
+      card.appendChild(row);
+    });
+    const fill = document.createElement("button"); fill.type = "button"; fill.className = "fill";
+    fill.textContent = "Use last year";
+    fill.onclick = () => {
+      DMS[name].forEach((store, j) => WEEKS.forEach((w, k) => {
+        const v = ((s.last || {})[store] || [])[k] || 0;
+        set(i, store, k, v); $("q-" + i + "-" + j + "-" + k).value = v || "";
+      }));
+      updateTotal(); save(); $("done").hidden = true;
+    };
+    const clr = document.createElement("button"); clr.type = "button"; clr.className = "fill clear";
+    const clrLabel = "Clear all"; clr.textContent = clrLabel;
+    clr.setAttribute("aria-label", "Clear all " + s.name);
+    let timer = null;
+    const disarm = () => { clr.classList.remove("armed"); clr.textContent = clrLabel; clearTimeout(timer); };
+    clr.onclick = () => {
+      if (!clr.classList.contains("armed")){      // first tap asks, second tap clears this item only
+        clr.classList.add("armed"); clr.textContent = "Tap again"; timer = setTimeout(disarm, 4000); return;
+      }
+      delete qty[i];
+      DMS[name].forEach((store, j) => WEEKS.forEach((w, k) => { $("q-" + i + "-" + j + "-" + k).value = ""; }));
+      disarm(); updateTotal(); save(); $("done").hidden = true;
+    };
+    const acts = document.createElement("div"); acts.className = "acts"; acts.append(fill, clr);
+    card.appendChild(acts);
+    box.appendChild(card);
+  });
+  $("done").hidden = true; updateTotal(); save(); show("order");
+}
+function total(){ let t = 0; ITEMS.forEach((s,i) => DMS[dm].forEach(st => WEEKS.forEach((w,k) => t += get(i, st, k)))); return t; }
+function updateTotal(){ $("totCases").textContent = total(); }
+$("notes").oninput = save;
+$("backBtn").onclick = () => show("pick");
+$("editBtn").onclick = () => { $("done").hidden = true; };
+
+function orderText(){
+  const lines = ["AF HOLIDAY PREBOOK", "DM: " + dm, "Weeks of: " + WEEKS.map(w => w.label).join(" / ")];
+  ITEMS.forEach((s, i) => {
+    const stores = DMS[dm].filter(st => WEEKS.some((w, k) => get(i, st, k) > 0));
+    const sub = stores.reduce((a, st) => a + WEEKS.reduce((b, w, k) => b + get(i, st, k), 0), 0);
+    lines.push("");
+    if (!stores.length){ lines.push(s.name + ": none"); return; }
+    lines.push(s.name + " (" + sub + ")");
+    stores.forEach(st => lines.push(st + ": " + WEEKS.map((w, k) => get(i, st, k)).join(" / ")));
+  });
+  lines.push("", "Total: " + total() + " cases");
+  const n = $("notes").value.trim().replace(/\s*\n\s*/g, " ");
+  if (n) lines.push("Notes: " + n);
+  return lines.join("\n");
+}
+async function copyText(t){
+  try{ await navigator.clipboard.writeText(t); return true; }
+  catch(e){
+    const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try{ ok = document.execCommand("copy"); }catch(e2){}
+    ta.remove(); return ok;
+  }
+}
+function showDone(msg, isErr){
+  $("preview").textContent = orderText();
+  $("doneMsg").textContent = msg; $("doneMsg").className = isErr ? "err" : "msg";
+  $("done").hidden = false; $("done").scrollIntoView({behavior:"smooth", block:"center"});
+}
+$("sendBtn").onclick = async () => {
+  if (total() === 0){ showDone("No cases entered yet. Type at least one amount, or send this to pass on the prebook.", true); return; }
+  const t = orderText();
+  if (navigator.share){
+    try{ await navigator.share({ text: t }); showDone("Pick Messages and send it to the AF group chat. If it didn\u2019t open, tap Copy prebook and paste it in the chat."); return; }
+    catch(e){ if (e && e.name === "AbortError"){ showDone("Not sent yet. Tap Send prebook again, or Copy prebook and paste it in the group chat."); return; } }
+  }
+  const ok = await copyText(t);
+  showDone(ok ? "Copied. Open the AF group chat and paste it." : "Press and hold the prebook below to copy it, then paste it in the AF group chat.", !ok);
+};
+$("copyBtn").onclick = async () => {
+  const ok = await copyText(orderText());
+  $("doneMsg").textContent = ok ? "Copied. Open the AF group chat and paste it." : "Press and hold the prebook below to copy it.";
+  $("doneMsg").className = ok ? "msg" : "err";
+};
+
+/* ---------- AF tally ---------- */
+function parseOrders(text){
+  const byDm = {}; let cur = null, item = -1;
+  text.split(/\r?\n/).forEach(raw => {
+    const line = raw.trim(); let m;
+    if (!line) return;
+    if ((m = line.match(/^DM:\s*(.+)$/i))){
+      const name = Object.keys(DMS).find(d => d.toLowerCase() === m[1].trim().toLowerCase());
+      cur = name ? (byDm[name] = {}) : null; item = -1; return;
+    }
+    if (!cur) return;
+    const low = line.toLowerCase();
+    const i = ITEMS.findIndex(s => low === s.name.toLowerCase() || low.startsWith(s.name.toLowerCase() + ":") || low.startsWith(s.name.toLowerCase() + " ("));
+    if (i >= 0){ item = i; cur[i] = cur[i] || {}; return; }
+    if (/^(total|notes|weeks of)\s*:/i.test(line)){ if (!/^weeks/i.test(line)) item = -1; return; }
+    if (item >= 0 && (m = line.match(/^(.*\S)\s*:\s*(\d+(?:\s*\/\s*\d+)*)$/))){
+      const nums = m[2].split("/").map(x => parseInt(x.trim(), 10) || 0);
+      while (nums.length < NW) nums.push(0);
+      cur[item][m[1]] = nums.slice(0, NW);
+    }
+  });
+  return byDm;
+}
+function el(tag, text, cls){ const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+function table(head, rows){
+  const t = el("table"), tr = el("tr"); head.forEach(h => tr.appendChild(el("th", h))); t.appendChild(tr);
+  rows.forEach(r => { const row = el("tr"); r.forEach(c => row.appendChild(el("td", c && c.t !== undefined ? c.t : c, c && c.c))); t.appendChild(row); });
+  const w = el("div", undefined, "scroll"); w.appendChild(t); return w;
+}
+function renderTally(){
+  const out = $("tallyOut"); out.innerHTML = "";
+  const data = parseOrders($("paste").value), names = Object.keys(DMS);
+  const sum = (d, i, k) => Object.values((data[d] || {})[i] || {}).reduce((a, b) => a + (b[k] || 0), 0);
+  out.appendChild(el("h2", "Cases and pallets by week"));
+  const rows = [];
+  ITEMS.forEach((s, i) => {
+    let it = 0, ly = 0;
+    WEEKS.forEach((w, k) => {
+      const per = names.map(d => sum(d, i, k)), tot = per.reduce((a, b) => a + b, 0);
+      const last = Object.values(s.last || {}).reduce((a, b) => a + (b[k] || 0), 0);
+      it += tot; ly += last;
+      rows.push([s.name + ", " + w.label, ...per, tot, last, s.perPallet ? (tot / s.perPallet).toFixed(1) : "?"]);
+    });
+    rows.push([s.name + " total", ...names.map(d => WEEKS.reduce((a, w, k) => a + sum(d, i, k), 0)), it, ly, s.perPallet ? (it / s.perPallet).toFixed(1) : "?"]);
+  });
+  out.appendChild(table(["Item and week", ...names, "Total cases", "Last year", "Pallets"], rows));
+  out.appendChild(el("h2", "By store"));
+  const srows = [];
+  names.forEach(d => DMS[d].forEach(st => {
+    const got = !!data[d];
+    const cells = [];
+    ITEMS.forEach((s, i) => WEEKS.forEach((w, k) => cells.push(got ? ((((data[d][i] || {})[st]) || [])[k] || 0) : "")));
+    srows.push([st, d, ...cells, got ? {t:"Sent", c:"ok"} : {t:"Waiting", c:"wait"}]);
+  }));
+  const heads = []; ITEMS.forEach(s => WEEKS.forEach(w => heads.push(s.name + " " + w.label)));
+  out.appendChild(table(["Store", "DM", ...heads, "Status"], srows));
+}
+$("paste").oninput = renderTally;
+
+/* ---------- routing ---------- */
+function route(){
+  if (location.hash === "#tally"){ renderTally(); show("tally"); }
+  else show("pick");
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
