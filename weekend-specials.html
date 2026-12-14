@@ -15,11 +15,13 @@
    detail:    unit cost and suggested retail (optional)
    perPallet: cases per pallet from Famous (used on the tally page)
    ============================================================ */
-const WEEK = "Week of Dec 7";
+const TITLE = "Pozole Special";   // page heading; use "Weekend specials" on a regular week
+const WEEK = "Week of Dec 14";
 const SPECIALS = [
-  { name: "Avocados",     pack: "48ct",    price: 35.95, detail: "75¢ each. Suggested retail 99¢ each.", perPallet: 80 },
-  { name: "Cucumbers",    pack: "68/72ct", price: 17.95, detail: "About 26¢ each. Suggested retail 3 for $1.", perPallet: 42 },
-  { name: "Pomegranates", pack: "30ct",    price: 23.95, detail: "80¢ each. Suggested retail 99¢ each.", perPallet: 80 }
+  { name: "Green Cabbage", pack: "50 lb", price: 26.95, detail: "54¢ per lb. Suggested retail 79¢ per lb.", perPallet: 35 },
+  { name: "Avocados",      pack: "48ct",  price: 35.95, detail: "75¢ each. Suggested retail 99¢ each.", perPallet: 80 },
+  { name: "Limes",         pack: "230ct", price: 36.95, detail: "16¢ each. Suggested retail 4 for $1.", perPallet: 60 },
+  { name: "Cilantro",      pack: "60ct",  price: 12.95, detail: "22¢ each. Suggested retail 3 for $1.", perPallet: 56 }
 ];
 /* Stores by DM. Change only if store assignments change. */
 const DMS = {
@@ -95,7 +97,7 @@ td:first-child,th:first-child{text-align:left}
   <section id="v-pick">
     <header class="top">
       <div class="brand">AF PRODUCE</div>
-      <h1>Weekend specials</h1>
+      <h1 id="pageTitle">Weekend specials</h1>
       <p class="sub" id="weekLabel"></p>
     </header>
     <p><strong>Tap your name to start your order.</strong></p>
@@ -156,6 +158,7 @@ function show(view){
 
 /* ---------- name picker ---------- */
 $("weekLabel").textContent = WEEK + ". " + SPECIALS.length + " specials.";
+$("pageTitle").textContent = TITLE;
 Object.keys(DMS).forEach(name => {
   const b = document.createElement("button");
   b.className = "name-btn"; b.type = "button";
